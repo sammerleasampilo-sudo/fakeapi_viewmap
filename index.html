@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Data Table</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .map-link { color: #1a73e8; text-decoration: none; font-weight: bold; }
+        .my-entry { background-color: #fff9c4 !important; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>User Information List</h2>
+    <p>Data with exact location from Google Map</p>
+
+    <table id="userTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Firstname</th>
+                <th>Lastname</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Zipcode</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Location</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+
+    <script>
+        const apiUrl = 'https://jsonplaceholder.typicode.com/users';
+        const tableBody = document.getElementById('tableBody');
+
+        async function fetchData() {
+            try {
+                const response = await fetch(apiUrl);
+                const users = await response.json();
+
+                // 1. Loop through API data and create rows
+                users.forEach(user => {
+                    // JSONPlaceholder uses a single 'name' string, so we split it for First/Last name
+                    const nameParts = user.name.split(' ');
+                    const firstName = nameParts[0];
+                    const lastName = nameParts.slice(1).join(' ') || 'N/A';
+
+                    const row = createRow({
+                        id: user.id,
+                        firstname: firstName,
+                        lastname: lastName,
+                        username: user.username,
+                        email: user.email,
+                        zipcode: user.address.zipcode,
+                        lat: user.address.geo.lat,
+                        lng: user.address.geo.lng
+                    });
+                    tableBody.appendChild(row);
+                });
+
+                // 2. Append Personal Information at the end
+                const myRow = createRow({
+                    id: users.length + 1,
+                    firstname: 'Sammer Lea',
+                    lastname: 'Sampilo',
+                    username: 'sammie',
+                    email: 'sammerlea.sampilo@gmail.com',
+                    zipcode: '7214',
+                    lat: '8.1231622',
+                    lng: '123.7344379',
+                    isPersonal: true
+                });
+                tableBody.appendChild(myRow);
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        function createRow(data) {
+            const tr = document.createElement('tr');
+            if (data.isPersonal) tr.classList.add('my-entry');
+
+            // Construct Google Maps link using the provided coordinates
+            const mapUrl = `https://www.google.com/maps/@${data.lat},${data.lng},15z`;
+
+            tr.innerHTML = `
+                <td>${data.id}</td>
+                <td>${data.firstname}</td>
+                <td>${data.lastname}</td>
+                <td>${data.username}</td>
+                <td>${data.email}</td>
+                <td>${data.zipcode}</td>
+                <td>${data.lat}</td>
+                <td>${data.lng}</td>
+                <td><a href="${mapUrl}" target="_blank" class="map-link">View Map</a></td>
+            `;
+            return tr;
+        }
+
+        fetchData();
+    </script>
+</body>
+</html>
